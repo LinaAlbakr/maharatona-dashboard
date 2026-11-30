@@ -202,6 +202,8 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
     { id: 'type', label: 'LABEL.TYPE', align: cellAlignment.center },
     { id: 'students', label: 'LABEL.BOOKED', align: cellAlignment.center },
     { id: 'seats', label: 'LABEL.SEATS_LEFT', align: cellAlignment.center },
+    { id: 'views_count', label: 'LABEL.VIEWS', align: cellAlignment.center },
+    { id: 'adds_to_cart', label: 'LABEL.ADDS_TO_CART', align: cellAlignment.center },
     { id: 'start_date', label: 'LABEL.START', align: cellAlignment.center },
     { id: 'end_date', label: 'LABEL.END', align: cellAlignment.center },
     { id: 'enrollment_status', label: 'LABEL.ENROLLMENT', align: cellAlignment.center },
@@ -406,6 +408,16 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
             ),
             students: (item: any) => (
               <Box sx={{ color: courseTextColor(item) }}>{item?.students?.length || 0}</Box>
+            ),
+            views_count: (item: any) => (
+              <Box sx={{ color: courseTextColor(item) }}>
+                {Number(item?.views_count ?? 0)}
+              </Box>
+            ),
+            adds_to_cart: (item: any) => (
+              <Box sx={{ color: courseTextColor(item) }}>
+                {Number(item?.adds_to_cart ?? 0)}
+              </Box>
             ),
             seats: (item: any) => {
               const seatsNum = Number(item?.seats);

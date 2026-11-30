@@ -202,6 +202,8 @@
     "END": "End",
     "BOOKED": "Booked",
     "SEATS_LEFT": "Seats Left",
+    "VIEWS": "Views",
+    "ADDS_TO_CART": "Adds to Cart",
     "FIXED": "Fixed",
     "FLEXIBLE": "Flexible",
     "NUMBER_OF_SUBSCRIBERS": "Number of Subscribers",
