@@ -1,9 +1,11 @@
 'use client';
 
 import { useTranslate } from 'src/locales';
-import { Avatar, Card, Typography, Box } from '@mui/material';
+import { Avatar, Card, Typography, Box, Link } from '@mui/material';
 
 import i18n from 'src/locales/i18n';
+import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 import SharedTable from 'src/CustomSharedComponents/SharedTable/SharedTable';
 
 type props = {
@@ -37,11 +39,27 @@ const TopCoursesTableView = ({ count, courses }: Readonly<props>) => {
               src={item?.logo_url || (Array.isArray(item?.course_images) && item.course_images.length > 0 ? item.course_images[0] : '')} 
             />
           ),
-          name: (item: any) => (
-            <Box>
-              {item?.name || (i18n.language === 'ar' ? item?.name_ar : item?.name_en) || '-'}
-            </Box>
-          ),
+          name: (item: any) => {
+            const label =
+              item?.name ||
+              (i18n.language === 'ar' ? item?.name_ar : item?.name_en) ||
+              '-';
+            const courseId = item?.id ?? item?._id;
+            if (!courseId) {
+              return <Box>{label}</Box>;
+            }
+            return (
+              <Link
+                component={RouterLink}
+                href={paths.dashboard.courseDetails(String(courseId))}
+                underline="hover"
+                color="inherit"
+                sx={{ fontWeight: 600 }}
+              >
+                {label}
+              </Link>
+            );
+          },
           field: (item: any) => (
             i18n.language === 'ar' 
               ? (item?.field?.name_ar || item?.field?.name || '-')
