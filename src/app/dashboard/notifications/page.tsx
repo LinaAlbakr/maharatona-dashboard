@@ -18,8 +18,8 @@ export default async function Page({ searchParams }: Readonly<Props>) {
     typeof searchParams?.notifications_limit === 'string'
       ? Number(searchParams?.notifications_limit)
       : 20;
-  // Notifications page: bookings + center-deleted programs.
-  const notification_type = 'ADMIN_NEW_BOOKING,ADMIN_COURSE_DELETED';
+  // Notifications page: booking notifications only.
+  const notification_type = 'ADMIN_NEW_BOOKING';
   const booking_model_type =
     typeof searchParams?.booking_model_type === 'string'
       ? searchParams?.booking_model_type
