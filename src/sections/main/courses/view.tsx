@@ -46,6 +46,7 @@ import { ConfirmDialog, ConfirmValueMessage } from 'src/components/custom-dialog
 
 import SendNotification from './components/send-notification';
 import FlexibleEnrollmentDialog from './components/flexible-enrollment-dialog';
+import AddedToCartDialog from './components/added-to-cart-dialog';
 import {
   enrollmentConfirmButtonCancelSx,
   enrollmentConfirmButtonConfirmSx,
@@ -180,6 +181,10 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
     next: 'open' | 'closed';
   } | null>(null);
   const [flexibleEnrollmentModal, setFlexibleEnrollmentModal] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [addedToCartModal, setAddedToCartModal] = useState<{
     id: string;
     name: string;
   } | null>(null);
@@ -414,11 +419,31 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
                 {Number(item?.views_count ?? 0)}
               </Box>
             ),
-            adds_to_cart: (item: any) => (
-              <Box sx={{ color: courseTextColor(item) }}>
-                {Number(item?.adds_to_cart ?? 0)}
-              </Box>
-            ),
+            adds_to_cart: (item: any) => {
+              const count = Number(item?.adds_to_cart ?? 0);
+              const displayName =
+                item?.name || (i18n.language === 'ar' ? item?.name_ar : item?.name_en) || '';
+              return (
+                <Button
+                  size="small"
+                  variant="text"
+                  onClick={() =>
+                    setAddedToCartModal({
+                      id: String(item.id ?? item._id),
+                      name: displayName,
+                    })
+                  }
+                  sx={{
+                    minWidth: 0,
+                    fontWeight: 700,
+                    color: courseTextColor(item) === 'inherit' ? 'primary.main' : courseTextColor(item),
+                    textDecoration: 'underline',
+                  }}
+                >
+                  {count}
+                </Button>
+              );
+            },
             seats: (item: any) => {
               const seatsNum = Number(item?.seats);
               const isFlexible = item?.course_type !== 'fixed';
@@ -628,6 +653,14 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
           courseId={flexibleEnrollmentModal.id}
           courseTitle={flexibleEnrollmentModal.name}
           onClose={() => setFlexibleEnrollmentModal(null)}
+        />
+      ) : null}
+      {addedToCartModal ? (
+        <AddedToCartDialog
+          open
+          courseId={addedToCartModal.id}
+          courseName={addedToCartModal.name}
+          onClose={() => setAddedToCartModal(null)}
         />
       ) : null}
       <Dialog
