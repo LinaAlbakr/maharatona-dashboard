@@ -34,8 +34,16 @@ type CustomerRow = {
 type Props = {
   open: boolean;
   courseId: string;
-  courseName: string;
+  nameEn?: string;
+  nameAr?: string;
   onClose: () => void;
+};
+
+const bilingualProgramName = (nameEn?: string, nameAr?: string) => {
+  const en = String(nameEn || '').trim();
+  const ar = String(nameAr || '').trim();
+  if (en && ar) return `${en} | ${ar}`;
+  return en || ar || '-';
 };
 
 const digitsOnly = (value: string) => String(value || '').replace(/\D/g, '');
@@ -64,25 +72,32 @@ const formatAddedAt = (value: string | Date | null | undefined) => {
 export default function AddedToCartDialog({
   open,
   courseId,
-  courseName,
+  nameEn,
+  nameAr,
   onClose,
 }: Readonly<Props>) {
   const { t } = useTranslate();
   const [loading, setLoading] = useState(false);
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [currentlyInCart, setCurrentlyInCart] = useState(0);
+  const [programNameEn, setProgramNameEn] = useState(nameEn || '');
+  const [programNameAr, setProgramNameAr] = useState(nameAr || '');
 
   useEffect(() => {
     if (!open || !courseId) return undefined;
 
     let cancelled = false;
     setLoading(true);
+    setProgramNameEn(nameEn || '');
+    setProgramNameAr(nameAr || '');
 
     fetchCourseCurrentCart(courseId)
       .then((res) => {
         if (cancelled) return;
         setCustomers(Array.isArray(res?.customers) ? res.customers : []);
         setCurrentlyInCart(Number(res?.currentlyInCart ?? res?.customers?.length ?? 0));
+        if (res?.course?.name_en) setProgramNameEn(String(res.course.name_en));
+        if (res?.course?.name_ar) setProgramNameAr(String(res.course.name_ar));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -91,7 +106,7 @@ export default function AddedToCartDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, courseId]);
+  }, [open, courseId, nameEn, nameAr]);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
@@ -109,7 +124,7 @@ export default function AddedToCartDialog({
         <Typography variant="body2" sx={{ mb: 1.5 }}>
           {t('LABEL.PROGRAM')}:{' '}
           <Box component="span" sx={{ fontWeight: 700 }}>
-            {courseName || '-'}
+            {bilingualProgramName(programNameEn, programNameAr)}
           </Box>
         </Typography>
         <Chip
@@ -134,6 +149,7 @@ export default function AddedToCartDialog({
           <Table size="small">
             <TableHead>
               <TableRow>
+                <TableCell sx={{ width: 48 }}>#</TableCell>
                 <TableCell>{t('LABEL.CUSTOMER_NAME')}</TableCell>
                 <TableCell>{t('LABEL.MOBILE_NUMBER')}</TableCell>
                 <TableCell>{t('LABEL.DATE_TIME_ADDED')}</TableCell>
@@ -141,13 +157,14 @@ export default function AddedToCartDialog({
               </TableRow>
             </TableHead>
             <TableBody>
-              {customers.map((row) => {
+              {customers.map((row, index) => {
                 const clientId = String(row.client_id || '');
                 const name = row.customer_name || '-';
                 const phone = row.phone || '-';
                 const wa = whatsappHref(row.phone || '');
                 return (
                   <TableRow key={clientId || `${name}-${phone}`}>
+                    <TableCell>{index + 1}</TableCell>
                     <TableCell>
                       {clientId ? (
                         <Link

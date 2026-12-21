@@ -186,7 +186,8 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
   } | null>(null);
   const [addedToCartModal, setAddedToCartModal] = useState<{
     id: string;
-    name: string;
+    nameEn: string;
+    nameAr: string;
   } | null>(null);
 
   // Keep URL search/limit params — clearing them hid older programs from search.
@@ -421,8 +422,6 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
             ),
             adds_to_cart: (item: any) => {
               const count = Number(item?.adds_to_cart ?? 0);
-              const displayName =
-                item?.name || (i18n.language === 'ar' ? item?.name_ar : item?.name_en) || '';
               return (
                 <Button
                   size="small"
@@ -430,7 +429,8 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
                   onClick={() =>
                     setAddedToCartModal({
                       id: String(item.id ?? item._id),
-                      name: displayName,
+                      nameEn: String(item?.name_en || ''),
+                      nameAr: String(item?.name_ar || ''),
                     })
                   }
                   sx={{
@@ -659,7 +659,8 @@ const CoursesView = ({ count, courses }: Readonly<props>) => {
         <AddedToCartDialog
           open
           courseId={addedToCartModal.id}
-          courseName={addedToCartModal.name}
+          nameEn={addedToCartModal.nameEn}
+          nameAr={addedToCartModal.nameAr}
           onClose={() => setAddedToCartModal(null)}
         />
       ) : null}
