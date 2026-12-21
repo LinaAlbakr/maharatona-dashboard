@@ -69,6 +69,30 @@ export const fetchCourses = async ({
   }
 };
 
+export const fetchCourseCurrentCart = async (courseId: string): Promise<any> => {
+  const accessToken = cookies().get('access_token')?.value;
+  const lang = cookies().get('Language')?.value;
+
+  try {
+    const res = await axiosInstance.get(endpoints.courses.currentCart(courseId), {
+      headers: { Authorization: `Bearer ${accessToken}`, 'Accept-Language': lang },
+    });
+    const payload = res?.data?.data ?? {};
+    return {
+      course: payload.course ?? {},
+      currentlyInCart: Number(payload.currently_in_cart ?? 0),
+      customers: Array.isArray(payload.customers) ? payload.customers : [],
+    };
+  } catch (error) {
+    return {
+      error: getErrorMessage(error),
+      course: {},
+      currentlyInCart: 0,
+      customers: [],
+    };
+  }
+};
+
 export const fetchCourseInfo = async (courseId: string): Promise<any> => {
   const accessToken = cookies().get('access_token')?.value;
   const lang = cookies().get('Language')?.value;

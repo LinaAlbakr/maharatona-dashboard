@@ -175,6 +175,7 @@ export const endpoints = {
     fetch: '/admin/get-all-courses',
     percentage: () => `/admin-panel/update-price-profit`,
     info: (courseId: string) => `/admin/get-course-details/${courseId}`,
+    currentCart: (courseId: string) => `/admin/course/${courseId}/current-cart`,
     bookingTypeEligibility: (courseId: string) =>
       `/admin/course/${courseId}/booking-type-change-eligibility`,
     deleteCourse: (courseId: string) => `/admin/delete-course/${courseId}`,
